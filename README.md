@@ -4,8 +4,6 @@ This repo implements the Kohonen network based Self Organising Maps model.
 
 PyTorch and Numpy based model outperforms the baseline model that used python for loops.
 
-
-
 ## Quick Start
 Use the following commands to get started:
 
@@ -36,17 +34,6 @@ Use the following commands to get started:
   ```bash
   uv run python src/self_org_map/pipeline.py --num-data 10 --n-iterations 1000 --width 100 --height 100
   ```
-
-- **Local CI Testing** (GitHub Actions):
-  To test the GitHub Actions workflow locally, you can use `act` (requires Docker).
-  1. Install act:
-     ```bash
-     make install-act
-     ```
-  2. Run the workflow locally:
-     ```bash
-     make test-ci
-     ```
 
 ## Repository Structure
 - `src/self_org_map/`: Core source code for the Self Organising Map implementations.
