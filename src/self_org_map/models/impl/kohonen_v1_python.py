@@ -11,6 +11,10 @@ from self_org_map.metrics.impl.topographic_error import TopographicErrorMetric
 
 @ModelRegistry.register(ModelType.KOHONEN_V1_PYTHON)
 class KohonenV1PythonModel(SelfOrgMapModel):
+    """
+    Kohonen V1 Python based model
+    Baseline implementation of Kohonen model that uses python for loops to perform calculations which is not efficient.
+    """
 
     def __init__(self, observer: Observer) -> None:
         self.observer = observer

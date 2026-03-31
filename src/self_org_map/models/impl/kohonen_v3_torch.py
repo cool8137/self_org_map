@@ -12,7 +12,11 @@ from self_org_map.metrics.impl.topographic_error import TopographicErrorMetric
 
 @ModelRegistry.register(ModelType.KOHONEN_V3_TORCH)
 class KohonenV3TorchModel(SelfOrgMapModel):
-
+    """
+    Kohonen V3 PyTorch based model
+    Implementation of Kohonen model that uses pytorch based vectorised calculations
+    which is more efficient when used with GPU or MPS on large dataset.
+    """
     def __init__(self, observer: Observer) -> None:
         self.observer = observer
         self.weights = None
