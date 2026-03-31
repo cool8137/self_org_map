@@ -1,0 +1,25 @@
+[project]
+name = "self-org-map"
+version = "0.1.0"
+description = "Self organising map challenge"
+readme = "README.md"
+authors = [
+    { name = "Prashidha Kharel", email = "prashidha.kharel@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "mlflow>=3.10.1",
+    "numpy>=2.4.3",
+    "pytest>=9.0.2",
+    "torch>=2.11.0",
+]
+
+[project.scripts]
+self-org-map = "self_org_map:main"
+
+[build-system]
+requires = ["uv_build>=0.10.9,<0.11.0"]
+build-backend = "uv_build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/self_org_map"]
