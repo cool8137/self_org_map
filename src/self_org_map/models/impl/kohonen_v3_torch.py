@@ -19,16 +19,21 @@ class KohonenV3TorchModel(SelfOrgMapModel):
     """
     def __init__(self, observer: Observer) -> None:
         self.observer = observer
-        self.weights = None
+        self.weights: torch.Tensor = None
+        self.device = _get_best_device()
     
     def train(self, input_data: np.ndarray, config: SelfOrgMapConfig) -> None:
         self.observer.log_text(f"Starting training, model_type: {self.model_type}")
         sigma_0 = config.neighbourhood_radious_0
         alpha_0 = config.learning_rate_0
         num_data, num_feat = input_data.shape
-        self.weights = torch.rand((config.width, config.height, num_feat))
+        self.weights = torch.rand(
+            (config.width, config.height, num_feat),
+            device=self.device,
+        )
         time_constant = config.n_max_iterations / np.log(sigma_0)
-        vt = torch.tensor(input_data)  # shape: (num_data, num_feat)
+        # shape: (num_data, num_feat)
+        vt = torch.tensor(input_data.astype(np.float32), device=self.device)
         
         qe_metric = QuantisationErrorMetric()
         te_metric = TopographicErrorMetric()
@@ -56,8 +61,8 @@ class KohonenV3TorchModel(SelfOrgMapModel):
 
             # shape: (width, height)
             grid_x, grid_y = torch.meshgrid(
-                torch.arange(config.width),
-                torch.arange(config.height),
+                torch.arange(config.width, device=self.device),
+                torch.arange(config.height, device=self.device),
                 indexing='ij'
             )
             
@@ -76,11 +81,19 @@ class KohonenV3TorchModel(SelfOrgMapModel):
                 qe_metric.reset()
                 te_metric.reset()
                 # Use .numpy() for weights since metrics expect ndarray
-                self_org_map_np = self.weights.numpy()
+                self_org_map_np = self.weights.detach().cpu().numpy()
                 qe_metric.update(input_data, self_org_map_np)
                 te_metric.update(input_data, self_org_map_np)
                 self.observer.log_metric("quantisation_error", qe_metric.compute(), step=t)
                 self.observer.log_metric("topographic_error", te_metric.compute(), step=t)
 
     def get_map(self) -> np.ndarray:
-        return self.weights.numpy() if self.weights is not None else None
+        return self.weights.detach().cpu().numpy() if self.weights is not None else None
+
+def _get_best_device():
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    elif torch.backends.mps.is_available():
+        return torch.device("mps")
+    else:
+        return torch.device("cpu")
